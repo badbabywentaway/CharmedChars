@@ -10,6 +10,7 @@ import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.block.BlockExplodeEvent
 import org.bukkit.event.player.PlayerInteractEvent
+import org.bukkit.event.player.PlayerQuitEvent
 import org.stephanosbad.charmedchars.CharmedChars
 
 /**
@@ -68,6 +69,18 @@ class GlassingBedsListener(
                 break  // Found the other half, no need to check more
             }
         }
+    }
+
+    /**
+     * Drop this player's pending bed triggers on disconnect, so a stale UUID
+     * left by a click that never got to explode (the player disconnected, or
+     * lost contact, before the bed blew up) doesn't get attributed to
+     * whoever next detonates a bed at that same location.
+     */
+    @EventHandler
+    fun onPlayerQuit(event: PlayerQuitEvent) {
+        val playerUuid = event.player.uniqueId.toString()
+        bedTriggers.values.removeAll { it == playerUuid }
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
