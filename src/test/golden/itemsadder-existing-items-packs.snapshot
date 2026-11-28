@@ -5,7 +5,7 @@ Enabling charmedchars namespace...
 Generating blocks.yml...
   ✓ 123 blocks
 Generating items.yml...
-  ✓ 5 items, 6 recipes
+  ✓ 5 items, 0 armor, 6 recipes
 Copying texture files...
   ✓ Copied 128 texture files
 Creating README...
@@ -165,6 +165,7 @@ Contents:
 - configs/items.yml - item and recipe definitions
 - configs/furniture.yml - furniture definitions
 - resourcepack/assets/charmedchars/textures/ - textures
+- resourcepack/assets/charmedchars/models/item/ - furniture 3D shapes
 
 Items: 128 (123 blocks, 5 other items), namespace 'charmedchars'
 Recipes: 6
