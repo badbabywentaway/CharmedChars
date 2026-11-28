@@ -38,6 +38,7 @@ import org.stephanosbad.charmedchars.commands.ProviderSetupCommand
 import org.stephanosbad.charmedchars.commands.StructureCodeCommand
 import org.stephanosbad.charmedchars.commands.StructureDatabaseCommand
 import org.stephanosbad.charmedchars.commands.VersionCommand
+import org.stephanosbad.charmedchars.commands.GlassingBedsActivationCommand
 import org.stephanosbad.charmedchars.commands.GlassingBedsCommand
 import org.stephanosbad.charmedchars.integration.CharmedCharsCatalog
 import org.stephanosbad.integrare.CatalogItems
@@ -229,6 +230,7 @@ class CharmedChars : JavaPlugin(), CoroutineScope {
         val glassingBedsCommand = GlassingBedsCommand(this)
         getCommand("glassingbeds")?.setExecutor(glassingBedsCommand)
         getCommand("glassingbeds")?.tabCompleter = glassingBedsCommand
+        getCommand("glassingbedsactivation")?.setExecutor(GlassingBedsActivationCommand())
         val catalogGiveCommand = CatalogGiveCommand(itemCatalog, catalogItems, "charmedchars.admin")
         getCommand("charmedcharsitem")?.setExecutor(catalogGiveCommand)
         getCommand("charmedcharsitem")?.tabCompleter = catalogGiveCommand

@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
+import org.bukkit.NamespacedKey
 import org.bukkit.World
 import org.bukkit.block.Block
 import org.bukkit.block.data.type.NoteBlock
@@ -13,9 +14,9 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerChangedWorldEvent
 import org.bukkit.event.player.PlayerMoveEvent
-import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.player.PlayerRespawnEvent
 import org.bukkit.inventory.ItemStack
+import org.bukkit.persistence.PersistentDataType
 import org.stephanosbad.charmedchars.CharmedChars
 import org.stephanosbad.charmedchars.items.BlockColor
 import org.stephanosbad.charmedchars.items.LateralDirection
@@ -29,7 +30,10 @@ import org.stephanosbad.integrare.splitName
  *
  * Players must hit a sequence of 4 different operator blocks (+, -, ×, ÷) of the same color
  * in the Nether to activate the glassing beds feature for their current Nether session.
- * The activation persists until they leave the Nether through any means.
+ * The activation persists until they actually leave that Nether visit - entering the
+ * Nether fresh or dying/respawning ends it, but merely disconnecting and reconnecting
+ * (an accidental drop, or even a server restart) does not, since [ACTIVE_KEY] is stored
+ * on the player themselves rather than in plugin memory.
  *
  * @property plugin Reference to the main plugin instance
  */
@@ -38,16 +42,14 @@ class OperatorActivationListener(
 ) : Listener {
 
     companion object {
-        // Track which players have activated glassing beds in current Nether session
-        // Key: Player UUID string, Value: true if activated
-        private val playerGlassingBedsActive = mutableMapOf<String, Boolean>()
+        /** Stored on the player (survives disconnect/reconnect and server restarts) */
+        private val ACTIVE_KEY = NamespacedKey("charmedchars", "glassing_beds_active")
 
         /**
          * Check if a player has activated glassing beds in their current Nether session
          */
-        fun isPlayerActivated(player: Player): Boolean {
-            return playerGlassingBedsActive[player.uniqueId.toString()] == true
-        }
+        fun isPlayerActivated(player: Player): Boolean =
+            player.persistentDataContainer.getOrDefault(ACTIVE_KEY, PersistentDataType.BOOLEAN, false)
 
         /**
          * Registers operator-sequence click detection as a [Listener], separate
@@ -97,7 +99,7 @@ class OperatorActivationListener(
         // Check if player entered Nether
         if (toEnv == World.Environment.NETHER) {
             // Reset activation for this new Nether visit
-            playerGlassingBedsActive.remove(player.uniqueId.toString())
+            player.persistentDataContainer.remove(ACTIVE_KEY)
         }
     }
 
@@ -113,18 +115,9 @@ class OperatorActivationListener(
         if (from.world.environment != World.Environment.NETHER &&
             to.world.environment == World.Environment.NETHER) {
 
-            val uuid = event.player.uniqueId.toString()
             // Reset activation for this new Nether visit
-            playerGlassingBedsActive.remove(uuid)
+            event.player.persistentDataContainer.remove(ACTIVE_KEY)
         }
-    }
-
-    /**
-     * Clean up on player disconnect to prevent memory leaks
-     */
-    @EventHandler
-    fun onPlayerQuit(event: PlayerQuitEvent) {
-        playerGlassingBedsActive.remove(event.player.uniqueId.toString())
     }
 
     /**
@@ -133,7 +126,7 @@ class OperatorActivationListener(
     @EventHandler
     fun onPlayerRespawn(event: PlayerRespawnEvent) {
         // Always reset on death/respawn - new session
-        playerGlassingBedsActive.remove(event.player.uniqueId.toString())
+        event.player.persistentDataContainer.remove(ACTIVE_KEY)
     }
 
     /**
@@ -219,7 +212,7 @@ class OperatorActivationListener(
         }
 
         // Mark player as activated
-        playerGlassingBedsActive[player.uniqueId.toString()] = true
+        player.persistentDataContainer.set(ACTIVE_KEY, PersistentDataType.BOOLEAN, true)
 
         // Send success message
         player.sendMessage(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
