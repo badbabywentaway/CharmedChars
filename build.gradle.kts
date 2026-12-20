@@ -1,8 +1,10 @@
+import io.papermc.hangarpublishplugin.model.Platforms
 
 plugins {
     kotlin("jvm") version "2.3.20"
     id("com.gradleup.shadow") version "9.4.1"
     id("xyz.jpenilla.run-paper") version "2.3.1"
+    id("io.papermc.hangar-publish-plugin") version "0.1.4"
     jacoco
 }
 
@@ -61,6 +63,27 @@ dependencies {
     // AssertJ for fluent assertions
     testImplementation("org.assertj:assertj-core:3.25.1")
 }
+    hangarPublish {
+        publications.register("plugin") {
+            version.set(project.version.toString())
+            channel.set("Release")
+            id.set("CharmedChars")
+            // Published releases keep a RELEASE_NOTES_<version>.md alongside VERSION.md; fall back if one's missing.
+            changelog.set(
+                layout.projectDirectory.file("RELEASE_NOTES_${project.version}.md").asFile
+                    .takeIf { it.exists() }?.readText()
+                    ?: "See VERSION.md for the full changelog."
+            )
+            apiKey.set(providers.environmentVariable("HANGAR_API_TOKEN"))
+            platforms {
+                register(Platforms.PAPER) {
+                    jar.set(tasks.shadowJar.flatMap { it.archiveFile })
+                    platformVersions.set(providers.gradleProperty("minecraftVersions").map { it.split(",") })
+                }
+            }
+        }
+    }
+
     tasks.processResources {
         val props = mapOf("version" to project.version)
         inputs.properties(props)
