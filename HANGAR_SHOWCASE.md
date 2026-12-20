@@ -140,14 +140,16 @@ Word: "QUARTZ" (all magenta)
 ## Installation
 
 ### Requirements
-- **Minecraft**: 26.3+ (also supports 26.2, 1.21.11+)
+- **Minecraft**: 26.3+ (also supports 26.2, 1.21.11+); see the MC 26.4 note below
 - **Server**: Paper or Paper-based (Purpur, Pufferfish, etc.)
 - **Java**: 25+
 - **Custom Item Plugin** (choose ONE, or use Native mode with no extra plugin):
-  - **Native mode** — no extra plugin required; built-in resource pack server included
-  - **ItemsAdder** 4.1.0-beta-nativepackets+ (premium - sold separately; MC 26.3 requires this Discord beta, stable 4.0.18 doesn't support 26.3 yet)
-  - **Oraxen** 1.220.0+ (premium with public source - sold separately; MC 26.3 requires this Discord beta, 1.219.1 and earlier crash on enable)
-  - **Nexo** 1.29.1+ (premium - sold separately)
+  - **Native mode** — no extra plugin required; built-in resource pack server included; works on both MC 26.3 and 26.4
+  - **ItemsAdder** 4.1.0-beta-nativepackets+ (premium - sold separately; MC 26.3 requires this Discord beta, stable 4.0.18 doesn't support 26.3 yet; **no working build for MC 26.4 yet**)
+  - **Oraxen** 1.220.0+ (premium with public source - sold separately; MC 26.3 requires this Discord beta, 1.219.1 and earlier crash on enable; **1.222.1+ required for MC 26.4**)
+  - **Nexo** 1.29.1+ (premium - sold separately; **1.32+ Discord beta required for MC 26.4** — `1.29` breaks all armor on that version)
+
+**MC 26.4 note**: Minecraft Java Edition 26.4 is supported with Native, Oraxen (`1.222.1`+), or Nexo (`1.32`+ beta). **ItemsAdder has no working MC 26.4 build yet** — this is an upstream gap (its `NativePackets` dependency refuses to run past 26.3), not a CharmedChars issue. ItemsAdder users should stay on MC 26.3 for now.
 
 ### Optional Dependencies
 - WorldGuard 7.0.19+ (region protection)
@@ -301,9 +303,19 @@ bastion-reward:
 
 ## Version Information
 
-**Current Version**: 2.1.0
+**Current Version**: 2.2.0
 
 **Latest Updates**:
+- **v2.2.0**: Integrare Library Extraction & Glassing Beds Persistence
+  - **NEW**: All four custom-item-provider integrations extracted into the shared [Integrare](https://github.com/badbabywentaway/Integrare) library (`1.0.0`), so provider fixes are written once and shared
+  - **NEW**: `/charmedcharsitem <item-id> [player]` admin give-item command
+  - **NEW**: `/glassingbedsactivation` reports a player's own Glassing Beds activation status (distinct from the admin-only server-wide `/glassingbeds status`)
+  - **NEW**: `/charblock` can give a logo block via `@` in the text
+  - **CHANGED**: Glassing Beds per-player activation now persists through disconnects and full server restarts, resetting only on leaving the Nether or dying
+  - **FIXED**: Word scoring (and the logo block's shulker transformation) could drop the block it scored as a physical item on providers with reversed event order (ItemsAdder's NativePackets line)
+  - **FIXED**: A stale bed-click tracker could misattribute a later detonation if a player disconnected mid-click
+  - **VERIFIED**: Minecraft 26.3 across all four modes; Minecraft 26.4 on Native, Oraxen (`1.222.1`+), and Nexo (`1.32`+ beta)
+  - **KNOWN GAP**: ItemsAdder has no working MC 26.4 build yet (upstream, not ours)
 - **v2.1.0**: MC 26.3 Compatibility — verified on all four modes with live scoring tests
   - **VERIFIED**: Native, Oraxen (beta), Nexo, and ItemsAdder (beta) all confirmed on Minecraft 26.3
   - **FIXED**: Word scoring could silently never trigger when the item manager fires `BlockBreakEvent` before `PlayerInteractEvent`/`BlockDamageEvent` (hit by ItemsAdder's 4.1.0 nativepackets beta) — scoring now also fires from the break event directly as a fallback

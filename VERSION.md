@@ -1,17 +1,81 @@
 # CharmedChars Version History
 
-## MC 26.4 Compatibility Testing (in progress - not released)
+## Version 2.2.0 - Integrare Library Extraction & Glassing Beds Persistence
 
-Minecraft Java Edition 26.4 released 2026-12-20; PaperMC shipped a build (`26.4.1-80`) the same day. Live-tested all four custom item providers against it (Native, ItemsAdder, Oraxen, Nexo) - results so far:
+### Release Date
+2026-12-20
 
-- ✅ **Native mode** - fully compatible, no issues
-- ✅ **Nexo** `1.32-dev-da364c147` (Discord beta) - fixes a `NoSuchMethodError` on Paper's changed `Equippable.equipSound()` API that broke every armor item (including Nexo's own bundled defaults) on the previously-installed `1.29-dev-b3ebc6e48`. Armor, furniture, blocks, and tools all confirmed working live.
-- ~~❌ **Oraxen** `1.220.0`~~ → ✅ **Oraxen** `1.222.1` (stable public release) - `1.220.0` broke the hand-held icon for any `generate_model: true` item (missing-texture checkerboard on plain weapons and held-but-unequipped armor); `1.222.1` fixes it. Armor (held and worn), furniture, blocks, and tools all confirmed working live. Old jar archived to `plugins/archivedoraxens/`, not deleted.
-- ❌ **ItemsAdder** `5.0.0-beta-9` - can't start at all: it hard-depends on a companion plugin (`NativePackets` `0.1.16`) that explicitly refuses to run on any Minecraft release past 26.3 and shuts the whole server down; independently, ItemsAdder's own code also throws a `NoSuchMethodError` against Paper's Adventure library (`GsonComponentSerializer$Builder.legacyHoverEventSerializer`) when that guard is bypassed.
+### Overview
+Extracts all four custom-item-provider integrations (ItemsAdder, Oraxen, Nexo, Native) out of CharmedChars and into the shared [Integrare](https://github.com/badbabywentaway/Integrare) library (`1.0.0`), so future provider fixes and features are written once and shared across any Integrare-based plugin instead of duplicated per-plugin. Alongside that move, Glassing Beds gets a real design change: per-player activation now survives disconnects and full server restarts instead of resetting on logout, two word/logo-block scoring bugs on reversed-event-order providers (ItemsAdder's NativePackets line) are fixed, and a new admin give-item command and player-facing activation-status command are added. Also verified against the newly-released Minecraft 26.4 — three of four providers already work there.
 
-None of these are CharmedChars or Integrare bugs - every failure reproduces identically using each provider's own bundled example content, with configuration unchanged since MC 26.3 (where all four providers worked). **Three of the four providers (Native, Nexo, Oraxen) now have a working 26.4.1 build. Not merging or tagging a release yet** - holding until ItemsAdder also ships a 26.4-compatible build, and until the user decides whether a beta build (Nexo) is acceptable for a real release versus only stable releases (Oraxen, once it updates past `1.222.1` on the public channel if needed).
+### Changes
 
-Testing note for next time: Oraxen's rebuilt resourcepack looked identical between the broken `1.220.0` and the fixed `1.222.1` (same missing static wiring for `generate_model` items in the zip) - the actual fix isn't visible by inspecting pack files. **Live in-game testing is the only reliable check here; don't substitute static pack/config inspection for it.**
+#### **New Features** ⭐
+
+**Integrare Extraction** (`Integrare` dependency, various)
+- ItemsAdder/Oraxen/Nexo/Native setup, block/item/recipe generation, and slot numbering now run through Integrare's `ItemCatalog`/`ProviderSetup` instead of CharmedChars-local code
+- New `/charmedcharsitem <item-id> [player]` admin command, backed by Integrare's shared `CatalogGiveCommand` and cached `CatalogItems` lookup
+- `charblock`, number-block, and operator-click handling now delegate to Integrare's shared listeners rather than duplicating the logic
+
+**Logo Block via `/charblock`**
+- `/charblock <player> <color> <text containing @>` now gives a logo block wherever `@` appears in the text — previously the only way to get one was the Ender Dragon reward (or a provider's own give command, which Native lacks)
+
+**Glassing Beds Activation Status Command**
+- New `/glassingbedsactivation` (aliases `gbedsactive`, `myglassingbeds`) reports a player's own activation status — distinct from the existing admin-only `/glassingbeds status`, which reports the server-wide feature toggle, not any individual player's activation
+
+**Event-Order Debug Logging** (admin/developer-facing, off by default)
+- New `debug.event-order` config option logs the before/after state of click, damage, and break events on CharmedChars blocks, to help diagnose future provider event-ordering quirks without needing a live repro
+
+#### **Design Change** 🔄
+
+**Glassing Beds Activation Now Persists Across Disconnects and Restarts**
+- Per-player activation (hitting all 4 operator blocks) used to live in an in-memory map, so it reset the moment a player disconnected — including an accidental drop or a server restart mid-Nether-visit
+- Now stored on the player's own `PersistentDataContainer`, surviving reconnects and full server restarts
+- Still resets the same way it always did: leaving the Nether (a fresh entry) or dying/respawning
+
+#### **Bug Fixes** 🐛
+
+**Word Scoring Dropped the Block It Scored** (`ItemManager.kt`)
+- On providers that fire `BlockBreakEvent` before the interact/damage events (ItemsAdder's NativePackets line), scoring a word removed its letter blocks from the board but left the break event itself running — so the provider finished breaking the block anyway and dropped it as a physical item
+- Fix: the break event is now cancelled whenever it scored a word; a miss still breaks and drops normally
+
+**Logo Block Didn't Transform on Reversed-Event-Order Providers** (`LogoBlockListener.kt`)
+- Same root cause as above: the logo block was broken and dropped before the interact/damage handlers that turn it into a shulker box ever ran
+- Fix: the listener now also transforms on `BlockBreakEvent`, cancelling the break, with all three handlers sharing one check
+
+**Stale Glassing-Beds Click Tracker on Disconnect** (`GlassingBedsListener.kt`)
+- A bed-click-to-player mapping was never cleaned up if the player disconnected before the bed exploded, leaking a stale UUID that could misattribute a later detonation at the same location
+- Fix: cleared on `PlayerQuitEvent`
+
+**Stale Native Resource Pack on Redeploy**
+- Redeploying in Native mode could leave a previous pack zip in place instead of regenerating it
+
+#### **Internal / Code Quality**
+- Split the Fortress/Bastion number-guessing listeners into one shared listener; split `NumberSequence` into its own namespaced file
+- Fixed package casing (`org.stephanosbad.charmedChars` → `charmedchars`)
+- Removed dead code (`FileUtils`, `LetterBlock.customVariation`, unused resource files)
+- Replaced deprecated Bukkit/Paper API usage flagged by IDE review
+
+### Compatibility
+
+All four providers verified live on Minecraft 26.3. Minecraft Java Edition 26.4 released 2026-12-20, with PaperMC shipping a build (`26.4.1-80`) the same day — tested all four providers against it:
+
+| Provider | MC 26.4.x |
+|---|---|
+| Native | ✅ fully compatible |
+| Oraxen `1.222.1`+ (stable release) | ✅ — `1.220.0` broke the hand-held icon for any auto-generated item (checkerboard on plain weapons and held-but-unequipped armor); fixed in `1.222.1` |
+| Nexo `1.32`+ (Discord beta) | ✅ — `1.29` had a `NoSuchMethodError` on Paper's changed `Equippable.equipSound()` API that broke every armor item, including Nexo's own bundled defaults; fixed in `1.32-dev` |
+| ItemsAdder | ❌ — hard-depends on a companion plugin (`NativePackets`) that refuses to run past MC 26.3 and shuts the whole server down; ItemsAdder's own code independently breaks against Paper's updated Adventure library too |
+
+None of the above are CharmedChars or Integrare bugs — every failure reproduces using each provider's own bundled example content, with no CharmedChars/Integrare configuration change since MC 26.3. Shipping this release without ItemsAdder's 26.4 support is a deliberate choice, not an oversight — re-test once ItemsAdder has a working 26.4 build.
+
+### Technical Details
+
+**Compatibility**
+- ✅ Minecraft 26.3 (primary target); Minecraft 26.4.x on Native, Oraxen `1.222.1`+, and Nexo `1.32`+ (beta) — not yet on ItemsAdder
+- ✅ Java 25+
+- ✅ Depends on Integrare `1.0.0` (`com.github.badbabywentaway:Integrare:1.0.0`, via JitPack)
+- ✅ 100% backward compatible — no config or database changes required; existing `/glassingbeds` behavior is unchanged aside from activation now persisting
 
 ---
 
