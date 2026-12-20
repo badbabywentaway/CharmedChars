@@ -1,5 +1,18 @@
 # CharmedChars Version History
 
+## MC 26.4 Compatibility Testing (in progress - not released)
+
+Minecraft Java Edition 26.4 released 2026-12-20; PaperMC shipped a build (`26.4.1-80`) the same day. Live-tested all four custom item providers against it (Native, ItemsAdder, Oraxen, Nexo) - results so far:
+
+- ✅ **Native mode** - fully compatible, no issues
+- ✅ **Nexo** `1.32-dev-da364c147` (Discord beta) - fixes a `NoSuchMethodError` on Paper's changed `Equippable.equipSound()` API that broke every armor item (including Nexo's own bundled defaults) on the previously-installed `1.29-dev-b3ebc6e48`. Armor, furniture, blocks, and tools all confirmed working live.
+- ❌ **Oraxen** `1.220.0` - boots and loads fine, but any item using its `generate_model: true` auto-generation (plain weapons, a held-but-not-equipped armor piece) renders as a missing-texture checkerboard; the generated model file exists in the resourcepack but nothing references it. Worn-armor rendering (a separate code path, `components.equippable`) is unaffected. The vendor's own beta claiming 26.4 support has not been tested here yet - pending Discord beta-channel access.
+- ❌ **ItemsAdder** `5.0.0-beta-9` - can't start at all: it hard-depends on a companion plugin (`NativePackets` `0.1.16`) that explicitly refuses to run on any Minecraft release past 26.3 and shuts the whole server down; independently, ItemsAdder's own code also throws a `NoSuchMethodError` against Paper's Adventure library (`GsonComponentSerializer$Builder.legacyHoverEventSerializer`) when that guard is bypassed.
+
+None of these are CharmedChars or Integrare bugs - every failure reproduces identically using each provider's own bundled example content, with configuration unchanged since MC 26.3 (where all four providers worked). **Not merging or tagging a release for 26.4 yet** - holding until Oraxen and ItemsAdder each ship a 26.4-compatible build of their own, the same bar Nexo has now cleared with its beta.
+
+---
+
 ## Version 2.1.0 - MC 26.3 Compatibility
 
 ### Release Date
