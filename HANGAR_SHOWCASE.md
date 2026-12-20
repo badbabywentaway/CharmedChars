@@ -187,9 +187,9 @@ Word: "QUARTZ" (all magenta)
 8. Players automatically receive resource pack on join
 
 **Detailed guides**:
-- [QUICK_SETUP.md](https://github.com/badbabywentaway/CharmedChars/blob/master/QUICK_SETUP.md) (ItemsAdder)
-- [ORAXEN_SETUP.md](https://github.com/badbabywentaway/CharmedChars/blob/master/ORAXEN_SETUP.md) (Oraxen)
-- [NEXO_SETUP.md](https://github.com/badbabywentaway/CharmedChars/blob/master/NEXO_SETUP.md) (Nexo)
+- [QUICK\_SETUP.md](https://github.com/badbabywentaway/CharmedChars/blob/master/QUICK_SETUP.md) (ItemsAdder)
+- [ORAXEN\_SETUP.md](https://github.com/badbabywentaway/CharmedChars/blob/master/ORAXEN_SETUP.md) (Oraxen)
+- [NEXO\_SETUP.md](https://github.com/badbabywentaway/CharmedChars/blob/master/NEXO_SETUP.md) (Nexo)
 
 ---
 
@@ -202,7 +202,7 @@ Word: "QUARTZ" (all magenta)
 | `/structurecode` | View structure's secret number | `charmedchars.blocks` |
 | `/structuredb list [world]` | List all tracked structures | `charmedchars.blocks` |
 | `/structuredb purge <type>` | Reset structure entries | `charmedchars.blocks` |
-| `/glassingbeds <enable\|disable\|status>` | Control Glassing Beds feature (v1.4.0) | `charmedchars.admin` |
+| `/glassingbeds <enable/disable/status>` | Control Glassing Beds feature (v1.4.0) | `charmedchars.admin` |
 | `/iastatus` | Check ItemsAdder integration status | `charmedchars.admin` |
 | `/iasetup [force]` | Auto-setup ItemsAdder configuration | `charmedchars.admin` |
 | `/oraxensetup [force]` | Auto-setup Oraxen configuration | `charmedchars.admin` |
@@ -249,7 +249,7 @@ bastion-reward:
   quantity: 16
 ```
 
-**Full configuration guide**: [REWARD_CONFIG.md](https://github.com/badbabywentaway/CharmedChars/blob/master/REWARD_CONFIG.md)
+**Full configuration guide**: [REWARD\_CONFIG.md](https://github.com/badbabywentaway/CharmedChars/blob/master/REWARD_CONFIG.md)
 
 ---
 
