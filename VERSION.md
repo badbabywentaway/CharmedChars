@@ -1,5 +1,20 @@
 # CharmedChars Version History
 
+## MC 26.4 Compatibility Testing (in progress - not released)
+
+Minecraft Java Edition 26.4 released 2026-12-20; PaperMC shipped a build (`26.4.1-80`) the same day. Live-tested all four custom item providers against it (Native, ItemsAdder, Oraxen, Nexo) - results so far:
+
+- ✅ **Native mode** - fully compatible, no issues
+- ✅ **Nexo** `1.32-dev-da364c147` (Discord beta) - fixes a `NoSuchMethodError` on Paper's changed `Equippable.equipSound()` API that broke every armor item (including Nexo's own bundled defaults) on the previously-installed `1.29-dev-b3ebc6e48`. Armor, furniture, blocks, and tools all confirmed working live.
+- ~~❌ **Oraxen** `1.220.0`~~ → ✅ **Oraxen** `1.222.1` (stable public release) - `1.220.0` broke the hand-held icon for any `generate_model: true` item (missing-texture checkerboard on plain weapons and held-but-unequipped armor); `1.222.1` fixes it. Armor (held and worn), furniture, blocks, and tools all confirmed working live. Old jar archived to `plugins/archivedoraxens/`, not deleted.
+- ❌ **ItemsAdder** `5.0.0-beta-9` - can't start at all: it hard-depends on a companion plugin (`NativePackets` `0.1.16`) that explicitly refuses to run on any Minecraft release past 26.3 and shuts the whole server down; independently, ItemsAdder's own code also throws a `NoSuchMethodError` against Paper's Adventure library (`GsonComponentSerializer$Builder.legacyHoverEventSerializer`) when that guard is bypassed.
+
+None of these are CharmedChars or Integrare bugs - every failure reproduces identically using each provider's own bundled example content, with configuration unchanged since MC 26.3 (where all four providers worked). **Three of the four providers (Native, Nexo, Oraxen) now have a working 26.4.1 build. Not merging or tagging a release yet** - holding until ItemsAdder also ships a 26.4-compatible build, and until the user decides whether a beta build (Nexo) is acceptable for a real release versus only stable releases (Oraxen, once it updates past `1.222.1` on the public channel if needed).
+
+Testing note for next time: Oraxen's rebuilt resourcepack looked identical between the broken `1.220.0` and the fixed `1.222.1` (same missing static wiring for `generate_model` items in the zip) - the actual fix isn't visible by inspecting pack files. **Live in-game testing is the only reliable check here; don't substitute static pack/config inspection for it.**
+
+---
+
 ## Version 2.1.0 - MC 26.3 Compatibility
 
 ### Release Date
