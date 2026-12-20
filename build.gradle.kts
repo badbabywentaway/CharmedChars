@@ -75,6 +75,11 @@ dependencies {
                     ?: "See VERSION.md for the full changelog."
             )
             apiKey.set(providers.environmentVariable("HANGAR_API_TOKEN"))
+            // Keeps the Hangar project's main page in sync with HANGAR_SHOWCASE.md.
+            // Needs the "edit_page" permission on the API key, in addition to "create_version".
+            pages {
+                resourcePage(provider { file("HANGAR_SHOWCASE.md").readText() })
+            }
             platforms {
                 register(Platforms.PAPER) {
                     // External link instead of a direct upload - the shaded jar (SQLite JDBC's
