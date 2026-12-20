@@ -77,7 +77,11 @@ dependencies {
             apiKey.set(providers.environmentVariable("HANGAR_API_TOKEN"))
             platforms {
                 register(Platforms.PAPER) {
-                    jar.set(tasks.shadowJar.flatMap { it.archiveFile })
+                    // External link instead of a direct upload - the shaded jar (SQLite JDBC's
+                    // bundled natives, Kotlin/coroutines, Integrare) exceeds Hangar's upload
+                    // size limit. The GitHub release must already have this asset attached
+                    // (via `gh release upload`) before this runs.
+                    url.set("https://github.com/badbabywentaway/CharmedChars/releases/download/v${project.version}/CharmedChars-${project.version}.jar")
                     platformVersions.set(providers.gradleProperty("minecraftVersions").map { it.split(",") })
                 }
             }
